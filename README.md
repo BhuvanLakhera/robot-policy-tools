@@ -1,5 +1,7 @@
 # Robot Policy Tools
 
+[Project overview and example](https://bhuvanlakhera.github.io/projects/robot-policy-tools.html)
+
 I built Robot Policy Tools to catch mistakes at the boundary between a robot
 policy and its runtime. A tensor can have the correct size while its joints are
 in the wrong order or its measurements are stale. The toolkit checks declared
