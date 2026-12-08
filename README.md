@@ -75,7 +75,7 @@ python -m unittest discover -s tests -v
 ```
 
 CPU CI builds an sdist and its wheel, installs it, runs tests/example outside the
-checkout, and runs lint/type checks. The [verified publication run](https://github.com/Bhuvanlakhera23/robot-policy-tools/actions/runs/43023067171)
+checkout, and runs lint/type checks. The [verified publication run](https://github.com/BhuvanLakhera/robot-policy-tools/actions/runs/43023067171)
 passed on commit `08cb53fb71710583f80e45ef14dafe819c2adb34` for Python 3.10 and 3.12. Tests include
 independent polynomial/affine oracles and deterministic randomized invariants;
 all fixtures are synthetic.
