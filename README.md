@@ -11,6 +11,40 @@ sampled signals without loading a policy or connecting to hardware.
 It uses the Python 3.10+ standard library. Pass nested Python sequences, or use
 `array.tolist()` to convert arrays from other libraries.
 
+## At a glance
+
+![Robot Policy Tools interface and signal-analysis workflow](docs/workflow.svg)
+
+The two paths can be used independently: validate policy interfaces and compute
+joint targets, or analyze sampled signals from an existing log. Policy inference,
+history construction and physical control stay with the caller.
+
+| Engineering question | Toolkit |
+|---|---|
+| Do the supplied observations match the declared interface? | `PolicyContract.validate_observation` |
+| How do raw policy actions map to joint targets? | `ActionSpec` and `joint_targets` |
+| How accurately does the signal follow a command? | `tracking_mae` |
+| How does a signal change between samples? | `difference`, respecting declared reset boundaries |
+| What is the magnitude of a sampled signal? | `rms` and `mean_square` |
+
+## Example output
+
+<img src="https://raw.githubusercontent.com/BhuvanLakhera/bhuvanlakhera.github.io/a6362e87475086099a3111e614fc775215fa8a8f/media/project-thumbnails/robot-policy-tools.webp" width="720" alt="Terminal screenshot of the synthetic two-joint example, showing observation validation, joint targets and signal metrics">
+
+The terminal preview is from the existing portfolio demonstration of
+[the synthetic example](https://github.com/BhuvanLakhera/robot-policy-tools/blob/d313c0161d37cc9e17208a16958888f14f076517/examples/synthetic.py).
+The current example has the same source content. These generated inputs are a
+check of the calculations, not a recording of a robot.
+
+| Example output | Value |
+|---|---:|
+| Joint position targets | 0.5, 0.875 rad |
+| Linear velocity tracking MAE | 0.25 m/s |
+| Raw action increment (absolute mean) | 1 raw unit |
+| Time-normalized action increment | 2 raw units/s |
+| Joint velocity RMS | 3 rad/s |
+| Mean squared torque | 4 (N·m)² |
+
 ## Installation and minimal example
 
 From the repository root, in a separate environment:
@@ -80,9 +114,11 @@ python -m unittest discover -s tests -v
 ```
 
 CPU CI builds an sdist and its wheel, installs it, runs tests/example outside the
-checkout, and runs lint/type checks. The [CI run](https://github.com/BhuvanLakhera/robot-policy-tools/actions/runs/43023067171)
-passed on commit `08cb53fb71710583f80e45ef14dafe819c2adb34` for Python 3.10 and 3.12. Tests compare the calculations against known polynomial and affine results and
-use reproducible randomized inputs.
+checkout, and runs lint/type checks for Python 3.10 and 3.12.
+[CPU package checks and run history](https://github.com/BhuvanLakhera/robot-policy-tools/actions/workflows/cpu.yml) ·
+[Verified passing run](https://github.com/BhuvanLakhera/robot-policy-tools/actions/runs/48140270259)
+(commit `a866924`). Tests compare the calculations against known polynomial and
+affine results and use reproducible randomized inputs.
 
 ## Scope and limitations
 
