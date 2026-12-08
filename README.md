@@ -1,13 +1,13 @@
-# Robot policy tools
+# Robot Policy Tools
 
-Validate declared policy interfaces and summarize offline sampled signals without
-loading a policy, simulator, ROS graph or hardware transport. For robotics
-researchers and engineers reviewing observation/action boundaries and evaluation
-logs. It does not evaluate a learned policy or certify robot safety.
+I built Robot Policy Tools to catch mistakes at the boundary between a robot
+policy and its runtime. A tensor can have the correct size while its joints are
+in the wrong order or its measurements are stale. The toolkit checks declared
+inputs and actions, maps actions to joint targets and computes metrics from
+sampled signals without loading a policy or connecting to hardware.
 
-This independent project is unaffiliated with robot manufacturers.
-Runtime dependencies: Python 3.10+ standard library only. Inputs are nested Python
-sequences (`array.tolist()` for external array libraries).
+It uses the Python 3.10+ standard library. Pass nested Python sequences, or use
+`array.tolist()` to convert arrays from other libraries.
 
 ## Installation and minimal example
 
@@ -21,11 +21,11 @@ python examples/synthetic.py
 python -m unittest discover -s tests -v
 ```
 
-No model or robot assets are downloaded. The example is analytical synthetic data,
-not a Go2 recording and not data used in any historical benchmark. Its tracking
-MAE is 0.25 m/s; raw increments are 1, the dt-normalized rate is 2 raw units/s,
-joint-velocity RMS is 3 rad/s and the squared-torque proxy is 4 (N·m)². These numbers
-check software definitions, not locomotion capability. See `examples/synthetic.py`.
+The example uses generated two-joint observations and sampled signals to make
+the calculations easy to check. The tracking MAE is 0.25 m/s, raw action
+increments are 1, and their dt-normalized rate is 2 raw units/s. Joint-velocity
+RMS is 3 rad/s and the mean squared torque is 4 (N·m)². See
+`examples/synthetic.py`. No model or robot assets are required.
 
 ```python
 from robot_policy_tools import ActionSpec, Feature, PolicyContract
@@ -41,10 +41,12 @@ contract.validate_observation(
 targets = contract.joint_targets(
     [[1., -.5]], joint_names=("left", "right"), unit="dimensionless"
 )
-# ((0.5, 0.875),) rad; no physical joint/torque limits have been inferred.
+# ((0.5, 0.875),) rad; physical limits are handled separately.
 ```
 
-## Small public API
+<a id="small-public-api"></a>
+
+## What the toolkit provides
 
 - `Feature`, `ActionSpec`, `PolicyContract`: immutable declarations and validation
   of B×H×F observations, B×J actions, joint order, finite values, units, chronological
@@ -56,9 +58,10 @@ targets = contract.joint_targets(
   excluding windows across reset boundaries; sample count and absolute/RMS/max values.
 - `rms`, `mean_square`: equal-sample per-axis signal summaries.
 
-[API and metric definitions](docs/API.md) specify shapes, units, weighting,
-missing-data behavior and short-sequence semantics. No history buffer or temporal
-encoder is implemented. A signal is not a policy or physical actuator model.
+[API and metric definitions](docs/API.md) explain expected shapes, units,
+weighting, reset handling and short sequences. The caller supplies observations
+and history; the library does not run policy inference or implement a history
+buffer.
 
 ## Tests and development
 
@@ -75,28 +78,26 @@ python -m unittest discover -s tests -v
 ```
 
 CPU CI builds an sdist and its wheel, installs it, runs tests/example outside the
-checkout, and runs lint/type checks. The [verified publication run](https://github.com/BhuvanLakhera/robot-policy-tools/actions/runs/43023067171)
-passed on commit `08cb53fb71710583f80e45ef14dafe819c2adb34` for Python 3.10 and 3.12. Tests include
-independent polynomial/affine oracles and deterministic randomized invariants;
-all fixtures are synthetic.
+checkout, and runs lint/type checks. The [CI run](https://github.com/BhuvanLakhera/robot-policy-tools/actions/runs/43023067171)
+passed on commit `08cb53fb71710583f80e45ef14dafe819c2adb34` for Python 3.10 and 3.12. Tests compare the calculations against known polynomial and affine results and
+use reproducible randomized inputs.
 
 ## Scope and limitations
 
-The caller must declare units, coordinate frames, joint correspondence and a
-common clock truthfully. This package validates their schema, not sensor truth,
-clock synchronization, calibration or physical correctness. It performs no
-implicit degree/radian conversion, joint reordering, resampling, interpolation,
-missing-data imputation or derivative boundary padding.
+The toolkit checks the data against the interface you declare. You still need to
+supply correct units, coordinate frames, joint identities and timestamps. It
+never silently converts units, reorders joints, resamples signals, fills missing
+data or pads derivative boundaries.
 
-Raw action differences are not physical joint acceleration. Even discrete
-joint-target derivatives do not measure actual link motion. Mean squared torque
-is a proxy, not measured electrical energy, motor wear or hardware lifetime.
-Sample averages are not equal-episode averages when episodes differ in length.
-A contract passing does not authorize actuation or prove an actuator received it.
+Interpret each metric in its own units: action differences describe policy
+output variation, and mean squared torque is an effort proxy. Neither measures
+physical acceleration, electrical energy or wear. Sample averages also weight
+longer episodes more heavily. Interface validation does not certify safe
+actuation.
 
 ## License and attribution
 
 Licensed under [MIT](LICENSE). Copyright © 2026 Bhuvan Lakhera.
-No third-party source is vendored. See [provenance](PROVENANCE.md),
-[license recommendation](LICENSE_RECOMMENDATION.md) and
-[release boundary](RELEASE_BOUNDARY.json). `approved_for_actuation: false`.
+See [provenance](PROVENANCE.md), [license recommendation](LICENSE_RECOMMENDATION.md)
+and [release boundary](RELEASE_BOUNDARY.json) for source attribution and scope.
+`approved_for_actuation: false`.

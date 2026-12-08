@@ -5,8 +5,8 @@
 `Feature(name, size, unit)` defines a contiguous feature block. Names are unique,
 size is a positive integer, units are nonempty labels. Observation feature order is
 the feature tuple order; the validator cannot infer or detect a permutation inside
-an otherwise unlabeled numeric vector. Joint metadata must exactly equal declared
-unique order. A false but shape-correct metadata declaration cannot be detected.
+an otherwise unlabeled numeric vector. Joint names must match the declared order exactly. The validator relies on the
+caller to label the values correctly.
 
 `ActionSpec` has J unique names and J scales/offsets. For each raw component a,
 optional `[low, high]` clipping is applied first, then `offset + scale * a`.
@@ -22,7 +22,7 @@ age above `max_age_s`. History may include older frames; freshness applies only
 to the latest. Pass `previous_timestamp` to check latest-time advancement between
 calls. The contract is stateless; reset/clock-session management belongs to caller.
 `validate_actions` checks B×J raw actions; `joint_targets` validates then scales.
-No trained-policy call, frame packing helper, encoder or physical controller exists.
+The caller is responsible for frame packing, encoding, model inference and robot control.
 
 ## Sampled signals and resets
 
@@ -30,8 +30,8 @@ No trained-policy call, frame packing helper, encoder or physical controller exi
 finite values and T finite strictly increasing timestamps in seconds. Empty and
 ragged inputs fail. Sample frequency must be positive and finite. Consecutive
 samples in a segment must differ by dt=1/frequency to absolute tolerance
-`timestamp_tolerance_s` (default 1e-9 s; must be below 1% of dt). Missing or irregular
-samples fail; there is no quiet dropping, imputation or irregular-grid derivative.
+`timestamp_tolerance_s` (default 1e-9 s; must be below 1% of dt). Missing or irregular samples are rejected rather than silently filled or
+resampled.
 
 Optional string segment IDs identify reset/episode boundaries. Each ID must be
 contiguous and cannot reappear after closure. Time must increase across boundaries;
@@ -64,11 +64,10 @@ count is zero and every numerical summary is `None`, not a fabricated zero.
 Use separate signals for linear velocities (`m/s`) and yaw rates (`rad/s`). The
 library cannot discover a mixed-unit vector labeled with a single false unit.
 For raw actions use a declared raw unit; for applied position targets use `rad`.
-Differentiating raw actions describes that signal only. These are no direct
-measurements of physical joint acceleration, energy, stability, wear or safety.
+Differentiating raw actions describes that signal only. These metrics describe sampled signals rather than physical acceleration,
+energy, stability, wear or safety.
 
 Unrepresentable products/differences and nonfinite summaries fail. Finite means
-use magnitude normalization to avoid overflow of an otherwise representable mean. No confidence interval, policy ranking, learned
-skill or actuator acceptance is computed. No SciPy/NumPy derivative implementation
-or private evaluation algorithm is borrowed; the finite-difference formula is an
-independently implemented generic mathematical definition.
+use magnitude normalization to avoid overflow of an otherwise representable mean. Use these numerical summaries as inputs to your own analysis and policy
+comparisons. The finite-difference calculation implements the mathematical
+formula above using the standard library.
