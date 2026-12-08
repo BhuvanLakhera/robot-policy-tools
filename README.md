@@ -11,7 +11,7 @@ sampled signals without loading a policy or connecting to hardware.
 It uses the Python 3.10+ standard library. Pass nested Python sequences, or use
 `array.tolist()` to convert arrays from other libraries.
 
-## At a glance
+## Toolkit workflow
 
 ![Robot Policy Tools interface and signal-analysis workflow](docs/workflow.svg)
 
@@ -31,10 +31,9 @@ history construction and physical control stay with the caller.
 
 <img src="https://raw.githubusercontent.com/BhuvanLakhera/bhuvanlakhera.github.io/a6362e87475086099a3111e614fc775215fa8a8f/media/project-thumbnails/robot-policy-tools.webp" width="720" alt="Terminal screenshot of the synthetic two-joint example, showing observation validation, joint targets and signal metrics">
 
-The terminal preview is from the existing portfolio demonstration of
+The terminal output comes from
 [the synthetic example](https://github.com/BhuvanLakhera/robot-policy-tools/blob/d313c0161d37cc9e17208a16958888f14f076517/examples/synthetic.py).
-The current example has the same source content. These generated inputs are a
-check of the calculations, not a recording of a robot.
+The example uses generated inputs to check the calculations.
 
 | Example output | Value |
 |---|---:|
@@ -57,11 +56,7 @@ python examples/synthetic.py
 python -m unittest discover -s tests -v
 ```
 
-The example uses generated two-joint observations and sampled signals to make
-the calculations easy to check. The tracking MAE is 0.25 m/s, raw action
-increments are 1, and their dt-normalized rate is 2 raw units/s. Joint-velocity
-RMS is 3 rad/s and the mean squared torque is 4 (N·m)². See
-`examples/synthetic.py`. No model or robot assets are required.
+Run [the example](examples/synthetic.py) to reproduce the outputs above. No model or robot assets are required.
 
 ```python
 from robot_policy_tools import ActionSpec, Feature, PolicyContract
@@ -116,11 +111,11 @@ python -m unittest discover -s tests -v
 CPU CI builds an sdist and its wheel, installs it, runs tests/example outside the
 checkout, and runs lint/type checks for Python 3.10 and 3.12.
 [CPU package checks and run history](https://github.com/BhuvanLakhera/robot-policy-tools/actions/workflows/cpu.yml) ·
-[Verified passing run](https://github.com/BhuvanLakhera/robot-policy-tools/actions/runs/48140270259)
-(commit `a866924`). Tests compare the calculations against known polynomial and
+[Passing run](https://github.com/BhuvanLakhera/robot-policy-tools/actions/runs/48140676335)
+(commit `6ac17b3`). Tests compare the calculations against known polynomial and
 affine results and use reproducible randomized inputs.
 
-## Scope and limitations
+## Using the toolkit correctly
 
 The toolkit checks the data against the interface you declare. You still need to
 supply correct units, coordinate frames, joint identities and timestamps. It
@@ -136,6 +131,4 @@ actuation.
 ## License and attribution
 
 Licensed under [MIT](LICENSE). Copyright © 2026 Bhuvan Lakhera.
-See [provenance](PROVENANCE.md), [license recommendation](LICENSE_RECOMMENDATION.md)
-and [release boundary](RELEASE_BOUNDARY.json) for source attribution and scope.
-`approved_for_actuation: false`.
+[Source attribution](PROVENANCE.md) · [License selection](LICENSE_RECOMMENDATION.md) · [Release and actuation scope](RELEASE_BOUNDARY.json).
